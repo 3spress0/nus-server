@@ -10,15 +10,7 @@ from nus_server import NUSServer
 
 ## Installation
 
-```bash
-pip install micropython-nus-server
-```
-
-Desktop BLE backends are optional extras — Bless on Linux/macOS, WinRT bindings on Windows:
-
-```bash
-pip install "micropython-nus-server[desktop]"
-```
+> I will add this later.
 
 Explicit per-OS extras are also available: `[linux]`, `[macos]`, `[windows]`.
 
