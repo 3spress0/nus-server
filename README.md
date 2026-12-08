@@ -10,9 +10,43 @@ from nus_server import NUSServer
 
 ## Installation
 
-> I will add this later.
+The distribution is `micropython-nus-server`, the import is `nus_server` and the command is `nus-server`.
 
-Explicit per-OS extras will also be available: `[linux]`, `[macos]`, `[windows]`.
+### Desktop
+
+The BLE backend is an optional extra, so install the one for your OS:
+
+```bash
+pip install "micropython-nus-server[linux]"    # Linux, BlueZ >= 5.50
+pip install "micropython-nus-server[macos]"    # macOS
+pip install "micropython-nus-server[windows]"  # Windows 10/11
+```
+
+`[desktop]` selects the right backend for the current OS and is safe to use on any platform.
+
+### Raspberry Pi Pico W
+
+With the Pico connected over USB:
+
+```bash
+pip install micropython-nus-server
+nus-server install --port COM3
+```
+
+`install` copies the package to `/lib` and verifies every file. Use `nus-server status --port COM3` to inspect the installation, or `nus-server uninstall --port COM3` to remove it.
+
+Alternatively, install straight from the repository with MIP:
+
+```bash
+mpremote connect COM3 mip install github:3spress0/nus-server
+```
+
+Or from the Pico REPL, if it has network access:
+
+```python
+import mip
+mip.install("github:3spress0/nus-server")
+```
 
 ### From source
 
