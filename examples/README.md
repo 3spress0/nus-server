@@ -17,7 +17,7 @@ Nothing else changes between a Raspberry Pi Pico W and a desktop PC.
 ## Running on a Pico W
 
 ```console
-$ pip install micropython-nus-server
+$ pip install nus-server
 $ nus-server install --port COM3
 $ mpremote connect COM3 run examples/basic_server.py
 ```
@@ -25,7 +25,7 @@ $ mpremote connect COM3 run examples/basic_server.py
 ## Running on a desktop
 
 ```console
-$ pip install "micropython-nus-server[desktop]"
+$ pip install "nus-server[desktop]"
 $ python examples/desktop_server.py
 ```
 
