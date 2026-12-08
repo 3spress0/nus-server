@@ -10,16 +10,16 @@ from nus_server import NUSServer
 
 ## Installation
 
-The distribution is `micropython-nus-server`, the import is `nus_server` and the command is `nus-server`.
+The distribution is `nus-server`, the import is `nus_server` and the command is `nus-server`.
 
 ### Desktop
 
 The BLE backend is an optional extra, so install the one for your OS:
 
 ```bash
-pip install "micropython-nus-server[linux]"    # Linux, BlueZ >= 5.50
-pip install "micropython-nus-server[macos]"    # macOS
-pip install "micropython-nus-server[windows]"  # Windows 10/11
+pip install "nus-server[linux]"    # Linux, BlueZ >= 5.50
+pip install "nus-server[macos]"    # macOS
+pip install "nus-server[windows]"  # Windows 10/11
 ```
 
 `[desktop]` selects the right backend for the current OS and is safe to use on any platform.
@@ -29,7 +29,7 @@ pip install "micropython-nus-server[windows]"  # Windows 10/11
 With the Pico connected over USB:
 
 ```bash
-pip install micropython-nus-server
+pip install nus-server
 nus-server install --port COM3
 ```
 
