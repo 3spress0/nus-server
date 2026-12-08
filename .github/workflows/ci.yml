@@ -52,7 +52,9 @@ jobs:
       - run: pytest -v
 
   micropython:
-    runs-on: ubuntu-latest
+    # Older MicroPython releases do not build with the GCC 15 toolchain on
+    # ubuntu-latest, so use the previous LTS image for every firmware version.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

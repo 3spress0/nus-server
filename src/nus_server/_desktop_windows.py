@@ -44,29 +44,6 @@ from ._errors import (
 
 #: Maximum value size accepted on the RX characteristic.
 _RX_MAX_VALUE_SIZE = 512
-#: How often pending async writes are drained on the event loop.
-_SEND_POLL_S = 0.002
-
-
-class _Writer:
-    """Serialises notifications: WinRT notifications are ordered by submitting
-    them one at a time from a single coroutine."""
-
-    __slots__ = ("queue", "event")
-
-    def __init__(self):
-        self.queue = []
-        self.event = asyncio.Event()
-
-    def put(self, data):
-        self.queue.append(bytes(data))
-        self.event.set()
-
-    def get(self):
-        if not self.queue:
-            self.event.clear()
-            return None
-        return self.queue.pop(0)
 
 
 class NUSServer(_CoreNUSServer):
@@ -81,7 +58,6 @@ class NUSServer(_CoreNUSServer):
         self._tx_char = None
         self._rx_char = None
         self._winrt = None
-        self._writer = _Writer()
         self._pump_task = None
         self._stopping = False
         self._name_warned = False
