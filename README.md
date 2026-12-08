@@ -12,7 +12,7 @@ from nus_server import NUSServer
 
 > I will add this later.
 
-Explicit per-OS extras are also available: `[linux]`, `[macos]`, `[windows]`.
+Explicit per-OS extras will also be available: `[linux]`, `[macos]`, `[windows]`.
 
 ### From source
 
