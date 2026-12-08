@@ -25,7 +25,7 @@ READ_TIMEOUT_MS = 200
 
 
 async def echo_lines(nus):
-    while True:
+    while nus.is_connected():
         line = await nus.readline(timeout=READ_TIMEOUT_MS / 1000)
         if line:
             await nus.write(b"echo: " + line)
@@ -33,8 +33,10 @@ async def echo_lines(nus):
 
 
 async def echo_bytes(nus):
-    while True:
-        data = await nus.read(timeout=READ_TIMEOUT_MS / 1000)
+    while nus.is_connected():
+        # read(n) waits for data (read() without a size never waits), so this
+        # loop yields to asyncio instead of spinning on an empty buffer.
+        data = await nus.read(4096, timeout=READ_TIMEOUT_MS / 1000)
         if data:
             await nus.write(data)
 

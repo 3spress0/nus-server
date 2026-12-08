@@ -163,9 +163,7 @@ class TestBlessBackend:
         assert server.updates
         await bless_server.close()
 
-    async def test_notify_without_subscription_is_detected(
-        self, bless_server, bless_module
-    ):
+    async def test_notify_without_subscription_is_detected(self, bless_server, bless_module):
         await bless_server.start()
         bless_server._on_connect(0)  # a write arrived, so we believe we are connected
         bless_server._flush_events()
@@ -188,9 +186,7 @@ class TestBlessBackend:
         assert len(characteristic.value) <= 4
         await server.close()
 
-    async def test_incoming_write_is_buffered_and_framed(
-        self, bless_server, bless_module
-    ):
+    async def test_incoming_write_is_buffered_and_framed(self, bless_server, bless_module):
         await bless_server.start()
         transport = bless_module.CREATED_SERVERS[-1]
         rx = transport.get_characteristic(RX)
@@ -200,9 +196,7 @@ class TestBlessBackend:
         assert bless_server.is_connected() is True
         assert await bless_server.readline() == b"temperature=21\n"
 
-    async def test_writes_to_other_characteristics_are_ignored(
-        self, bless_server, bless_module
-    ):
+    async def test_writes_to_other_characteristics_are_ignored(self, bless_server, bless_module):
         await bless_server.start()
         transport = bless_module.CREATED_SERVERS[-1]
         tx = transport.get_characteristic(TX)

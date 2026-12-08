@@ -86,8 +86,7 @@ def _ensure_device_dir(transport, path):
     for part in parts:
         current = current + "/" + part
         try:
-            transport.exec("import os")
-            exists = transport.eval("os.stat(%r)[0] & 0x4000" % (current,))
+            exists = transport.eval("__import__('os').stat(%r)[0] & 0x4000" % (current,))
         except Exception:  # noqa: BLE001 - stat failed => treat as missing
             exists = False
         if not exists:
@@ -192,7 +191,7 @@ def _close_quietly(transport):
 def _device_lib_paths(transport):
     """Directories that are on the device's ``sys.path`` and writable."""
     try:
-        paths = transport.eval("sys.path")
+        paths = transport.eval("__import__('sys').path")
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("could not read sys.path from the device: %s" % (exc,)) from exc
     usable = []
@@ -256,8 +255,7 @@ def cmd_install(args):
             "\nInstalled. On the Pico, import it with:\n"
             "    from nus_server import NUSServer\n"
             "Run your application with:\n"
-            '    mpremote connect %s run main.py'
-            % (args.port or "auto",)
+            "    mpremote connect %s run main.py" % (args.port or "auto",)
         )
         return _EXIT_OK
     except Exception as exc:  # noqa: BLE001 - report, do not traceback
@@ -276,20 +274,22 @@ def _verify_install(transport, target, paths):
         name = os.path.basename(path)
         device_path = _device_path(target, name)
         with open(path, "rb") as handle:
-            expected = hashlib.sha256(handle.read()).hexdigest()
+            expected = hashlib.sha256(handle.read()).digest()
         try:
-            actual = transport.fs_hashfile(device_path, "sha256") if hasattr(
-                transport, "fs_hashfile"
-            ) else None
+            actual = (
+                transport.fs_hashfile(device_path, "sha256")
+                if hasattr(transport, "fs_hashfile")
+                else None
+            )
         except Exception:  # noqa: BLE001 - fall back to a size check
             actual = None
         if actual is None:
             remote = transport.fs_readfile(device_path)
-            actual = hashlib.sha256(bytes(remote)).hexdigest()
+            actual = hashlib.sha256(bytes(remote)).digest()
+        elif isinstance(actual, str):  # older mpremote returned a hex digest
+            actual = bytes.fromhex(actual)
         if actual != expected:
-            raise RuntimeError(
-                "verification failed for %s (checksum mismatch)" % (device_path,)
-            )
+            raise RuntimeError("verification failed for %s (checksum mismatch)" % (device_path,))
     print("  all %d files verified" % (len(paths),))
 
 
@@ -355,7 +355,7 @@ def cmd_status(args):
         package_dir = "%s/%s" % (target.rstrip("/"), PACKAGE_DIR_NAME)
         print("device: %s" % (args.port or "auto",))
         try:
-            version = transport.eval("sys.implementation.version")
+            version = transport.eval("__import__('sys').implementation.version")
         except Exception:  # noqa: BLE001
             version = "unknown"
         print("firmware: MicroPython %s" % (version,))
@@ -385,8 +385,7 @@ def cmd_status(args):
 def cmd_mip(args):
     print("Install the MicroPython component with MIP:")
     print()
-    print("  mpremote connect %s mip install github:3spress0/nus-server"
-          % (args.port or "COM3",))
+    print("  mpremote connect %s mip install github:3spress0/nus-server" % (args.port or "COM3",))
     print()
     print("or from the device REPL (needs network access on the Pico):")
     print()
@@ -420,19 +419,13 @@ def build_parser():
             "Raspberry Pi Pico W / WH, and inspect the installation."
         ),
     )
-    parser.add_argument(
-        "--version", action="version", version="%(prog)s " + __version__
-    )
+    parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     sub = parser.add_subparsers(dest="command")
 
     install = sub.add_parser("install", help="copy the MicroPython files to a device")
     install.add_argument("-p", "--port", help="serial port (default: auto-detect)")
-    install.add_argument(
-        "-t", "--target", help="device directory to install into (default: /lib)"
-    )
-    install.add_argument(
-        "--no-verify", action="store_true", help="skip the read-back verification"
-    )
+    install.add_argument("-t", "--target", help="device directory to install into (default: /lib)")
+    install.add_argument("--no-verify", action="store_true", help="skip the read-back verification")
     install.set_defaults(func=cmd_install)
 
     uninstall = sub.add_parser("uninstall", help="remove the files from a device")

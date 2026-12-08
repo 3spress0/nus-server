@@ -79,8 +79,7 @@ class NUSServer(_CoreNUSServer):
                         | GATTCharacteristicProperties.write_without_response
                     ),
                     "Permissions": (
-                        GATTAttributePermissions.readable
-                        | GATTAttributePermissions.writeable
+                        GATTAttributePermissions.readable | GATTAttributePermissions.writeable
                     ),
                     "Value": None,
                 },

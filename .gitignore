@@ -1,27 +1,23 @@
-# Python
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
-.eggs/
-build/
+*.egg
 dist/
+build/
+.eggs/
+*.so
+*.dylib
+
 .venv/
 venv/
+env/
 
-# Testing / tooling
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.tox/
 .mypy_cache/
+.ruff_cache/
+.pytest_cache/
 
-# MicroPython artefacts
-*.mpy
-.micropython_history
-
-# Editors / OS
-.vscode/
-.idea/
 .DS_Store
-Thumbs.db
+*.swp
+*.swo
+*~

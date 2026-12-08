@@ -1,6 +1,7 @@
 """Tests for the ``nus-server`` command line installer (no hardware needed)."""
 
 import os
+import re
 import subprocess
 import sys
 
@@ -31,12 +32,13 @@ class FakeTransport:
         self.closed = True
 
     def eval(self, expression):
-        if expression == "sys.path":
+        if expression == "sys.path" or expression.endswith("'sys').path"):
             return list(self.sys_path)
-        if "os.stat" in expression:
-            path = expression.split("'")[1]
+        match = re.search(r"stat\((['\"])(.*?)\1\)", expression)
+        if match:
+            path = match.group(2)
             return path in self.dirs or path in self.files
-        if "sys.implementation.version" in expression:
+        if "implementation.version" in expression:
             return (1, 29, 0)
         if "__version__" in expression:
             return "0.1.0"
@@ -76,6 +78,11 @@ class FakeTransport:
             return self.files[src]
         except KeyError:
             raise OSError(2, "ENOENT") from None
+
+    def fs_hashfile(self, path, algo, chunk_size=256):
+        import hashlib
+
+        return hashlib.new(algo, self.files[path]).digest()
 
     def fs_rmfile(self, path):
         del self.files[path]

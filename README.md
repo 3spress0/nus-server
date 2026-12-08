@@ -2,7 +2,7 @@
 
 BLE Nordic UART Service (NUS) server for MicroPython and CPython.
 
-Turn a Raspberry Pi Pico W / Pico WH or a desktop into a BLE serial peripheral that any NUS central can connect to — with one package, one import and one public API. Application code reads and writes a byte stream; the BLE backend is selected automatically at runtime.
+Turn a Raspberry Pi Pico W / Pico WH or a desktop into a BLE serial peripheral that any NUS central can connect to, with one package, one import and one public API. Application code reads and writes a byte stream; the BLE backend is selected automatically at runtime.
 
 ```python
 from nus_server import NUSServer
@@ -47,7 +47,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Connect from any NUS central — for example [`nus-client`](https://pypi.org/project/nus-client/):
+Connect from any NUS central, for example [`nus-client`](https://pypi.org/project/nus-client/):
 
 ```bash
 pip install nus-client
@@ -145,7 +145,7 @@ nus-server version                # package, runtime and active backend
 |---|---|
 | `state` | `"IDLE"`, `"STARTING"`, `"ADVERTISING"`, `"CONNECTED"` or `"CLOSED"`. |
 | `effective_tx_chunk` | Notification payload `write()` actually uses. |
-| `advertised_name` | The name a scanner shows — `None` on Windows, where the OS owns the advertisement. |
+| `advertised_name` | The name a scanner shows, or `None` on Windows, where the OS owns the advertisement. |
 | `name_warning` | `None`, or a sentence explaining why `name` cannot be advertised. |
 | `dropped_bytes` | Bytes lost to a full RX buffer. |
 | `rx_buffer_size` | Configured buffer size. |
@@ -171,7 +171,7 @@ The Nordic UART Service is a de-facto standard (UUID `6e400001-b5a3-f393-e0a9-e5
 
 | Element | UUID | Direction | Properties |
 |---|---|---|---|
-| Service | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` | — | — |
+| Service | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` | n/a | n/a |
 | RX | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` | central → server | Write, Write Without Response |
 | TX | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` | server → central | Notify |
 
@@ -195,32 +195,45 @@ The backend is chosen at first use, so a missing optional dependency surfaces as
 
 | Platform | Server | Status |
 |---|---|---|
-| Raspberry Pi Pico W / Pico WH, MicroPython ≥ 1.21 | Yes | Implemented; on-device BLE run pending |
+| Raspberry Pi Pico W / Pico WH, MicroPython ≥ 1.21 | Yes | Verified on hardware (MicroPython 1.29.0) |
 | Windows 10/11, Python ≥ 3.9 | Yes | Implemented; hardware run pending |
 | Linux (BlueZ ≥ 5.50), Python ≥ 3.9 | Yes | Implemented; hardware run pending |
 | macOS, Python ≥ 3.9 | Yes | Implemented; hardware run pending |
 
 The plain **Pico (without "W") has no radio**: `start()` raises `NUSBackendUnavailableError`.
 
-Windows owns the advertisement, so `name` is not broadcast there; `advertised_name` is `None` and `name_warning` explains it. There is no pairing or bonding: characteristics use the plain protection level, and anything that needs encryption belongs to the application.
+## Known limitations
 
-The hardware acceptance matrix and the worksheet for recording results are in [`docs/TESTING.md`](docs/TESTING.md).
+* **One central at a time** (0.1.0). While a central is connected, a second one is refused.
+* **MicroPython cannot see TX subscriptions.** A notification sent before the central subscribes is silently dropped by the stack, so let the central write first or retry.
+* **Windows owns the advertisement**: `name` is not broadcast there, `advertised_name` is `None` and `name_warning` explains it.
+* **No pairing or bonding.** Characteristics use the plain protection level; encryption belongs to the application.
+* **Desktop hardware verification is pending.** The Pico W path is verified; the Windows, Linux and macOS backends still need a run on real hardware.
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
 
-pytest                                      # CPython suite, no hardware needed
-micropython tests/micropython/run_tests.py  # MicroPython suite
+# Lint
+ruff check src/ tests/
+ruff format --check src/ tests/
+
+# Type check
+mypy src/
+
+# Test
+pytest
 ```
 
-The MicroPython suite drives the Pico backend through a fake `bluetooth` module; `mpy-cross` compilation for `armv6m` (RP2040) is part of the CPython suite.
+The MicroPython suite runs on a MicroPython interpreter:
+
+```bash
+micropython tests/micropython/run_tests.py
+```
+
+The CPython suite drives the Pico backend through a fake `bluetooth` module; `mpy-cross` compilation for `armv6m` (RP2040) is part of it.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
----
-
-Independent, from-scratch implementation of the NUS protocol. Not affiliated with Nordic Semiconductor or any other organisation.
+MIT. See [LICENSE](LICENSE).

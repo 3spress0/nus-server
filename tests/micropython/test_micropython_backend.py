@@ -59,6 +59,7 @@ def raises(exception_type, function, *args, **kwargs):
 
 def run(coro, timeout_ms=5000):
     """Run one scenario; fail loudly instead of hanging when something waits."""
+
     async def guarded():
         return await asyncio.wait_for_ms(coro, timeout_ms)
 

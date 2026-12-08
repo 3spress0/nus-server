@@ -57,7 +57,7 @@ except ImportError as _import_error:  # pragma: no cover - needs such a board
         return value
 
 else:
-    _BLUETOOTH_IMPORT_ERROR = None
+    _BLUETOOTH_IMPORT_ERROR = None  # type: ignore[assignment]
 
 # --- Event ids (they are not exported by the firmware to save space) ----------
 _IRQ_CENTRAL_CONNECT = const(1)
@@ -304,4 +304,3 @@ class NUSServer(_CoreNUSServer):
             if kind == _EVENT_DISCONNECT:
                 return False
         return self._conn_handle is not None
-

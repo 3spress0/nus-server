@@ -1,0 +1,8 @@
+mpremote>=1.20
+pytest>=7
+pytest-asyncio>=0.23
+ruff>=0.4
+mypy>=1.10
+build>=1.0
+twine>=4.0
+mpy-cross>=1.22

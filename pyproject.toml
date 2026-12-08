@@ -1,17 +1,16 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "micropython-nus-server"
-version = "0.1.0"
-description = "Nordic UART Service (NUS) BLE server for MicroPython (Pico W) and CPython — one API, several backends"
+dynamic = ["version"]
+description = "BLE Nordic UART Service (NUS) server for MicroPython (Pico W) and CPython"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-license-files = ["LICENSE"]
 authors = [{ name = "3spress0" }]
-keywords = ["ble", "bluetooth", "nordic", "nus", "uart", "micropython", "pico", "pico-w", "peripheral", "gatt"]
+keywords = ["ble", "bluetooth", "nordic", "uart", "nus", "micropython", "pico", "pico-w", "peripheral", "gatt"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -34,18 +33,14 @@ classifiers = [
 dependencies = ["mpremote>=1.20"]
 
 [project.optional-dependencies]
-# Desktop BLE peripheral backends.  "desktop" is the convenient umbrella extra;
-# the per-OS extras exist for people who prefer to be explicit.
 linux = ["bless>=0.3.0"]
 macos = ["bless>=0.3.0"]
 windows = [
-  # PyWinRT 3.x line (Python 3.9 / 3.10) ...
   "winrt-Windows.Devices.Bluetooth>=3.2.1; sys_platform == 'win32' and python_version < '3.11'",
   "winrt-Windows.Devices.Bluetooth.GenericAttributeProfile>=3.2.1; sys_platform == 'win32' and python_version < '3.11'",
   "winrt-Windows.Storage.Streams>=3.2.1; sys_platform == 'win32' and python_version < '3.11'",
   "winrt-Windows.Foundation>=3.2.1; sys_platform == 'win32' and python_version < '3.11'",
   "winrt-Windows.Foundation.Collections>=3.2.1; sys_platform == 'win32' and python_version < '3.11'",
-  # ... and the PyWinRT 4.x line (Python 3.11+) with the same API surface.
   "winrt-Windows.Devices.Bluetooth>=4.0.0; sys_platform == 'win32' and python_version >= '3.11'",
   "winrt-Windows.Devices.Bluetooth.GenericAttributeProfile>=4.0.0; sys_platform == 'win32' and python_version >= '3.11'",
   "winrt-Windows.Storage.Streams>=4.0.0; sys_platform == 'win32' and python_version >= '3.11'",
@@ -68,29 +63,35 @@ desktop = [
 dev = [
   "pytest>=7",
   "pytest-asyncio>=0.23",
+  "ruff>=0.4",
+  "mypy>=1.10",
   "build>=1.0",
   "twine>=4.0",
   "mpy-cross>=1.22",
 ]
 
-[project.urls]
-Homepage = "https://github.com/3spress0/nus-server"
-Repository = "https://github.com/3spress0/nus-server"
-Issues = "https://github.com/3spress0/nus-server/issues"
-Changelog = "https://github.com/3spress0/nus-server/blob/main/CHANGELOG.md"
-
 [project.scripts]
 nus-server = "nus_server.cli:main"
 
-[tool.setuptools]
-package-dir = { "" = "src" }
-include-package-data = true
+[project.urls]
+Homepage = "https://github.com/3spress0/nus-server"
+Issues = "https://github.com/3spress0/nus-server/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.version]
+path = "src/nus_server/_common.py"
 
-[tool.setuptools.package-data]
-nus_server = ["py.typed"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/nus_server"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/nus_server",
+  "tests",
+  "examples",
+  "package.json",
+  "README.md",
+  "LICENSE",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -100,8 +101,8 @@ norecursedirs = ["tests/micropython", "fake"]
 asyncio_mode = "auto"
 
 [tool.ruff]
-line-length = 100
 target-version = "py39"
+line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -116,6 +117,8 @@ ignore = [
   "UP012",    # str.encode("utf-8") is explicit on purpose
 ]
 
-[tool.coverage.run]
-source = ["nus_server"]
-omit = ["src/nus_server/_micropython.py"]
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true

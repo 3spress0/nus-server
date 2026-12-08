@@ -50,8 +50,8 @@ from ._stream import ByteStream
 # Runtime shims
 # ------------------------------------------------------------------------------
 try:  # MicroPython: integer millisecond clock, wrap-around safe
-    _ticks_ms = time.ticks_ms
-    _ticks_diff = time.ticks_diff
+    _ticks_ms = time.ticks_ms  # type: ignore[attr-defined]
+    _ticks_diff = time.ticks_diff  # type: ignore[attr-defined]
 except AttributeError:  # CPython
 
     def _ticks_ms():
@@ -505,8 +505,7 @@ class NUSServer:
                 self._last_error = exc
                 if offset:
                     raise NUSError(
-                        "notification failed after %d of %d bytes: %s"
-                        % (offset, total, exc)
+                        "notification failed after %d of %d bytes: %s" % (offset, total, exc)
                     ) from exc
                 raise NUSNotConnectedError("notification failed: %s" % (exc,)) from exc
             offset = end
@@ -691,7 +690,7 @@ class NUSServer:
         """Wait until at least one byte is buffered."""
         deadline = _next_deadline(timeout)
         while not self.any():
-            if self._closed:
+            if self._closed or not self.is_connected():
                 return False
             remaining = _remaining_ms(deadline)
             if remaining is not None and remaining <= 0:

@@ -133,14 +133,11 @@ class NUSServer(_CoreNUSServer):
         self._stopping = False
         self._warn_about_name()
 
-        service_result = await winrt.GattServiceProvider.create_async(
-            winrt.uuid(NUS_SERVICE_UUID)
-        )
+        service_result = await winrt.GattServiceProvider.create_async(winrt.uuid(NUS_SERVICE_UUID))
         if service_result.error != winrt.BluetoothError.SUCCESS:
             raise NUSError(
                 "could not create the GATT service provider: %s "
-                "(is Bluetooth turned on and LE advertising supported?)"
-                % (service_result.error,)
+                "(is Bluetooth turned on and LE advertising supported?)" % (service_result.error,)
             )
         provider = service_result.service_provider
         self._provider = provider
@@ -164,10 +161,7 @@ class NUSServer(_CoreNUSServer):
         )
         if rx_result.error != winrt.BluetoothError.SUCCESS:
             await self._ble_stop()
-            raise NUSError(
-                "could not create the NUS RX characteristic: %s"
-                % (rx_result.error,)
-            )
+            raise NUSError("could not create the NUS RX characteristic: %s" % (rx_result.error,))
         self._rx_char = rx_result.characteristic
         self._rx_char.add_write_requested(self._schedule_write)
 
@@ -182,9 +176,7 @@ class NUSServer(_CoreNUSServer):
         )
         if tx_result.error != winrt.BluetoothError.SUCCESS:
             await self._ble_stop()
-            raise NUSError(
-                "could not create the NUS TX characteristic: %s" % (tx_result.error,)
-            )
+            raise NUSError("could not create the NUS TX characteristic: %s" % (tx_result.error,))
         self._tx_char = tx_result.characteristic
         self._tx_char.add_subscribed_clients_changed(self._schedule_clients_changed)
 
@@ -348,9 +340,7 @@ class _WinRT:
         self.GattLocalCharacteristicParameters = GattLocalCharacteristicParameters
         self.GattProtectionLevel = GattProtectionLevel
         self.GattServiceProvider = GattServiceProvider
-        self.GattServiceProviderAdvertisingParameters = (
-            GattServiceProviderAdvertisingParameters
-        )
+        self.GattServiceProviderAdvertisingParameters = GattServiceProviderAdvertisingParameters
         self.DataReader = DataReader
         self.DataWriter = DataWriter
 
@@ -397,9 +387,7 @@ def _check_notification_result(results, winrt):
         for result in results:
             status = result.status
             if status != winrt.GattCommunicationStatus.SUCCESS:
-                raise NUSNotConnectedError(
-                    "notification rejected by the stack: %s" % (status,)
-                )
+                raise NUSNotConnectedError("notification rejected by the stack: %s" % (status,))
     except NUSError:
         raise
     except Exception:  # noqa: BLE001 - never fail on diagnostics

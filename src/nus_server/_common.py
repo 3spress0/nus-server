@@ -37,7 +37,7 @@ ADV_MAX_PAYLOAD = 31  # legacy advertising payload is 31 bytes in total
 try:
     _MEMORYVIEW = memoryview
 except NameError:  # pragma: no cover - minimal MicroPython builds
-    _MEMORYVIEW = None
+    _MEMORYVIEW = None  # type: ignore[assignment,misc]
 
 
 _ADV_TYPE_FLAGS = 0x01
@@ -67,17 +67,14 @@ def normalize_bytes(data, what="data"):
         return bytes(data)
     if isinstance(data, int):
         # ``bytes(5)`` would silently create five NUL bytes.
-        raise TypeError(
-            "%s must be bytes, bytearray, memoryview or str, got int" % (what,)
-        )
+        raise TypeError("%s must be bytes, bytearray, memoryview or str, got int" % (what,))
     if _MEMORYVIEW is not None and isinstance(data, _MEMORYVIEW):
         return bytes(data)
     try:
         return bytes(data)
     except (TypeError, ValueError):
         raise TypeError(
-            "%s must be bytes, bytearray, memoryview or str, got %r"
-            % (what, type(data).__name__)
+            "%s must be bytes, bytearray, memoryview or str, got %r" % (what, type(data).__name__)
         ) from None
 
 

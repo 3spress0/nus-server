@@ -268,6 +268,13 @@ class TestRead:
     async def test_read_timeout(self, connected):
         assert await connected.read(5, timeout=0.05) == b""
 
+    async def test_disconnect_unblocks_read(self, connected):
+        task = asyncio.create_task(connected.read(1))
+        await asyncio.sleep(0.01)
+        connected.disconnect()
+        connected.flush()
+        assert await asyncio.wait_for(task, 1) == b""
+
     async def test_read_negative_size(self, connected):
         with pytest.raises(ValueError):
             await connected.read(-1)

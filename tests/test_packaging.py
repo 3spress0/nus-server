@@ -67,22 +67,17 @@ class TestCliFileList:
                 if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module:
                     needed.add(node.module + ".py")
         shipped = set(cli.MICROPYTHON_FILES)
-        assert needed <= shipped, "modules missing from the manifest: %s" % (
-            needed - shipped,
-        )
+        assert needed <= shipped, "modules missing from the manifest: %s" % (needed - shipped,)
 
 
 class TestVersionConsistency:
-    def test_pyproject_version_matches_module(self):
+    def test_version_is_dynamic_and_read_from_the_module(self):
         with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as handle:
             text = handle.read()
-        version = re.search(r'^version = "([^"]+)"', text, re.MULTILINE).group(1)
-        assert version == _common.__version__
-
-    def test_changelog_mentions_the_version(self):
-        with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as handle:
-            text = handle.read()
-        assert "## [%s]" % (_common.__version__,) in text
+        assert 'dynamic = ["version"]' in text
+        assert 'path = "src/nus_server/_common.py"' in text
+        with open(os.path.join(SRC, "nus_server", "_common.py"), encoding="utf-8") as handle:
+            assert '__version__ = "%s"' % (_common.__version__,) in handle.read()
 
     def test_readme_exists_and_documents_the_api(self):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:

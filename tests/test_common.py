@@ -16,7 +16,9 @@ class TestUUIDs:
         assert len(raw) == 16
         # 128-bit UUIDs are stored little-endian in advertising payloads: the
         # byte order is the reverse of the textual form.
-        assert raw == bytes.fromhex("9ecadc240ee5a9e093f3a3b50100406e")  # == uuid.UUID(x).bytes reversed
+        assert raw == bytes.fromhex(
+            "9ecadc240ee5a9e093f3a3b50100406e"
+        )  # == uuid.UUID(x).bytes reversed
 
     def test_uuid128_le_roundtrip(self):
         text = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"

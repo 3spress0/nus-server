@@ -74,12 +74,14 @@ class TestAstAudit:
         for node in ast.walk(_tree(path)):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    assert alias.name in allowed_stdlib, (
-                        "%s imports the non-core module %r" % (path, alias.name)
+                    assert alias.name in allowed_stdlib, "%s imports the non-core module %r" % (
+                        path,
+                        alias.name,
                     )
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
-                assert node.module in allowed_stdlib, (
-                    "%s imports from the non-core module %r" % (path, node.module)
+                assert node.module in allowed_stdlib, "%s imports from the non-core module %r" % (
+                    path,
+                    node.module,
                 )
 
     @pytest.mark.parametrize("path", _micropython_files(), ids=os.path.basename)
@@ -153,9 +155,7 @@ class TestMpyCross:
         total = 0
         for path in _micropython_files():
             output = tmp_path / (os.path.basename(path) + ".mpy")
-            subprocess.run(
-                [mpy_cross, "-march=armv6m", "-o", str(output), path], check=True
-            )
+            subprocess.run([mpy_cross, "-march=armv6m", "-o", str(output), path], check=True)
             total += output.stat().st_size
         # A Pico W has plenty of flash; this guards against accidental bloat.
         assert total < 60_000, "byte-compiled library is %d bytes" % total
