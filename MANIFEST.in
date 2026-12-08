@@ -1,0 +1,8 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+include package.json
+recursive-include examples *.py *.md
+recursive-include tests *.py
+recursive-include tests/micropython *.py
+recursive-include docs *.md

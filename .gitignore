@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Testing / tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+
+# MicroPython artefacts
+*.mpy
+.micropython_history
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

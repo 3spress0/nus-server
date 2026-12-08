@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "urls": [
+    ["nus_server/__init__.py", "src/nus_server/__init__.py"],
+    ["nus_server/_common.py", "src/nus_server/_common.py"],
+    ["nus_server/_core.py", "src/nus_server/_core.py"],
+    ["nus_server/_errors.py", "src/nus_server/_errors.py"],
+    ["nus_server/_micropython.py", "src/nus_server/_micropython.py"],
+    ["nus_server/_runtime.py", "src/nus_server/_runtime.py"],
+    ["nus_server/_stream.py", "src/nus_server/_stream.py"]
+  ],
+  "deps": []
+}
