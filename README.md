@@ -22,24 +22,6 @@ cd nus-server
 pip install -e ".[dev]"
 ```
 
-### On the Pico W
-
-`pip install` only installs the desktop package. Copy the MicroPython component over USB:
-
-```bash
-nus-server install --port COM3          # Windows
-nus-server install --port /dev/ttyACM0  # Linux / macOS
-nus-server install                      # auto-detect the port
-```
-
-The installer writes seven files to `/lib/nus_server/`, verifies each by checksum, and leaves the rest of the device untouched. No Wi-Fi or internet access on the Pico is needed.
-
-Or install with MIP from a connected PC:
-
-```bash
-mpremote connect COM3 mip install github:3spress0/nus-server
-```
-
 ## Quick start
 
 ```python
