@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "micropython-nus-server"
+name = "nus-server"
 dynamic = ["version"]
 description = "BLE Nordic UART Service (NUS) server for MicroPython (Pico W) and CPython"
 readme = "README.md"
