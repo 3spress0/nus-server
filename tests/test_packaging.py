@@ -126,7 +126,7 @@ class TestBuiltArchives:
     def test_wheel_metadata(self, wheel):
         name = [n for n in wheel.namelist() if n.endswith("METADATA")][0]
         meta = wheel.read(name).decode()
-        assert "Name: micropython-nus-server" in meta
+        assert "Name: nus-server" in meta
         assert "Requires-Dist: mpremote" in meta
         assert re.search(r"^License-Expression: MIT$|^License: MIT$", meta, re.M)
 
